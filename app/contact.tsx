@@ -19,7 +19,7 @@ import {
 
 import { sendContact } from '../src/api/client';
 import { appVersion } from '../src/lib/appVersion';
-import { CONTACT_LIMITS, validateContact, type ContactErrors } from '../src/lib/contactForm';
+import { CONTACT_LIMITS, keyboardBehavior, validateContact, type ContactErrors } from '../src/lib/contactForm';
 import { FEEDBACK_EMAIL, feedbackUrl } from '../src/lib/links';
 import { useTheme } from '../src/theme/useTheme';
 
@@ -164,10 +164,11 @@ export default function Contact() {
   return (
     <KeyboardAvoidingView
       style={[styles.root, { backgroundColor: theme.bg }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      // iOS: the ScrollView insets itself for the keyboard (KeyboardAvoidingView mis-measures under a native header).
+      behavior={keyboardBehavior(Platform.OS)}
     >
       {screen}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView testID="contact-scroll" contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         <Text style={[styles.intro, { color: theme.textSecondary }]}>
           A question, a place we should know about, or something not working? Write to us and we’ll reply by email.
         </Text>
