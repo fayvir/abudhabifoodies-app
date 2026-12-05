@@ -4,6 +4,7 @@ import {
   getRestaurantsByIds,
   getSnapshot,
   reportCompletion,
+  sendContact,
   SNAPSHOT_VERSION,
   trackFlowEvent,
 } from '../client';
@@ -333,5 +334,57 @@ describe('request timeout', () => {
       await jest.advanceTimersByTimeAsync(15_500);
       await expect(promise).resolves.toEqual(expected);
     });
+  });
+});
+
+describe('sendContact', () => {
+  const form = { name: ' Sara ', email: ' sara@example.com ', message: ' Hello there, a question. ', appVersion: '1.0.0 (3.1)' };
+
+  it('POSTs the trimmed fields, the build and the platform to /api/contact', async () => {
+    const fetchMock = installFetch(async () => fakeResponse({ body: { ok: true } }));
+    await expect(sendContact(form)).resolves.toEqual({ ok: true });
+    const call = callAt(fetchMock);
+    expect(call.method).toBe('POST');
+    expect(call.url.toString()).toBe(`${BASE_URL}/api/contact`);
+    expect(call.body).toEqual({
+      name: 'Sara',
+      email: 'sara@example.com',
+      message: 'Hello there, a question.',
+      appVersion: '1.0.0 (3.1)',
+      platform: 'ios', // jest-expo's default platform
+    });
+  });
+
+  it('omits the build when there is none', async () => {
+    const fetchMock = installFetch(async () => fakeResponse({ body: { ok: true } }));
+    await sendContact({ ...form, appVersion: null });
+    expect(callAt(fetchMock).body).not.toHaveProperty('appVersion');
+  });
+
+  it('is sent even with analytics off: it is a message the person chose to send', async () => {
+    await saveAnalyticsPreference(false);
+    const fetchMock = installFetch(async () => fakeResponse({ body: { ok: true } }));
+    await expect(sendContact(form)).resolves.toEqual({ ok: true });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [429, /few messages already/],
+    [400, /check your details/],
+    [503, /Couldn’t send your message/],
+    [502, /Couldn’t send your message/],
+  ])('maps a %i reply to a readable message', async (status, message) => {
+    installFetch(async () => fakeResponse({ status, body: { error: 'x', code: 'X' } }));
+    const result = await sendContact(form);
+    expect(result.ok).toBe(false);
+    expect(result.ok === false && result.message).toMatch(message);
+  });
+
+  it('says so when the network is down', async () => {
+    installFetch(async () => {
+      throw new TypeError('Network request failed');
+    });
+    const result = await sendContact(form);
+    expect(result.ok === false && result.message).toMatch(/Check your connection/);
   });
 });
