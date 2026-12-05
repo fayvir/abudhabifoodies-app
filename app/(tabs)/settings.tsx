@@ -1,12 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View, useColorScheme } from 'react-native';
-import * as Application from 'expo-application';
+import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 
 import { AppHeader } from '../../src/components/AppHeader';
 import { stickerShadow } from '../../src/components/stickerShadow';
-import { FEEDBACK_EMAIL, feedbackUrl } from '../../src/lib/links';
+import { appVersion } from '../../src/lib/appVersion';
 import {
   isAnalyticsEnabled,
   loadAnalyticsPreference,
@@ -48,23 +48,6 @@ function openExternal(url: string): void {
   }
 }
 
-/** "1.0.0 (3.1)": the store version and the build number; null where the app has neither (web, tests). */
-function appVersion(): string | null {
-  const version = Application.nativeApplicationVersion;
-  const build = Application.nativeBuildVersion;
-  if (!version) return null;
-  return build ? `${version} (${build})` : version;
-}
-
-function sendFeedback(): void {
-  const failed = () => Alert.alert("Couldn't open your email app", `Please write to ${FEEDBACK_EMAIL}.`);
-  try {
-    Linking.openURL(feedbackUrl(appVersion())).catch(failed);
-  } catch {
-    failed();
-  }
-}
-
 const FOOTER_LINKS: { label: string; onPress: () => void }[] = [
   { label: 'Terms', onPress: () => openInApp(`${SITE}/terms`) },
   { label: 'Privacy', onPress: () => openInApp(`${SITE}/privacy`) },
@@ -72,6 +55,7 @@ const FOOTER_LINKS: { label: string; onPress: () => void }[] = [
 
 export default function Settings() {
   const theme = useTheme();
+  const router = useRouter();
   const dark = useColorScheme() === 'dark';
   // null until the saved choice has loaded, so nothing is shown as chosen prematurely.
   const [preference, setPreference] = useState<ThemePreference | null>(null);
@@ -140,15 +124,15 @@ export default function Settings() {
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Send feedback"
-          onPress={sendFeedback}
+          accessibilityLabel="Contact us"
+          onPress={() => router.push('/contact')}
           style={[
             styles.row,
             { borderColor: theme.borderStrong, backgroundColor: theme.bgElevated },
             stickerShadow(theme, dark, 2),
           ]}
         >
-          <Text style={[styles.rowText, { color: theme.text }]}>Send feedback</Text>
+          <Text style={[styles.rowText, { color: theme.text }]}>Contact us</Text>
           <Ionicons name="chevron-forward" size={18} color={theme.primaryDeep} />
         </Pressable>
         <Text accessibilityRole="header" style={[styles.section, { color: theme.textMuted }]}>

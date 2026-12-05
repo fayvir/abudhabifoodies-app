@@ -7,6 +7,8 @@ import Settings from '../../../app/(tabs)/settings';
 import { __resetFavouritesForTests } from '../../favourites/store';
 import { __resetAnalyticsForTests, isAnalyticsEnabled } from '../../settings/analyticsPreference';
 
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('expo-application', () => ({ nativeApplicationVersion: '1.0.0', nativeBuildVersion: '3.1' }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -204,21 +206,12 @@ describe('Settings screen: data, feedback and version', () => {
     expect(view.getByText('Version 1.0.0 (3.1)')).toBeTruthy();
   });
 
-  it('Send feedback opens an email to contact@abudhabifoodies.ae that names the build', async () => {
+  it('Contact us opens the in-app form instead of the mail app', async () => {
     const view = await render(<Settings />);
-    await fireEvent.press(view.getByRole('button', { name: 'Send feedback' }));
-    const url = jest.mocked(Linking.openURL).mock.calls[0][0];
-    expect(url.startsWith('mailto:contact@abudhabifoodies.ae?')).toBe(true);
-    expect(decodeURIComponent(url)).toContain('App 1.0.0 (3.1)');
-  });
-
-  it('Send feedback tells the visitor the address when no email app can open', async () => {
-    jest.mocked(Linking.openURL).mockRejectedValue(new Error('no mail'));
-    const view = await render(<Settings />);
-    await fireEvent.press(view.getByRole('button', { name: 'Send feedback' }));
-    await waitFor(() =>
-      expect(Alert.alert).toHaveBeenCalledWith("Couldn't open your email app", 'Please write to contact@abudhabifoodies.ae.'),
-    );
+    expect(view.queryByRole('button', { name: 'Send feedback' })).toBeNull();
+    await fireEvent.press(view.getByRole('button', { name: 'Contact us' }));
+    expect(mockPush).toHaveBeenCalledWith('/contact');
+    expect(Linking.openURL).not.toHaveBeenCalled();
   });
 
   it('has no Clear saved lists row (it lives in the Saved tab header)', async () => {

@@ -17,6 +17,15 @@ network. After showing a result the app reports it to `/api/discovery/complete`
 (only with Settings > Privacy on). The snapshot keys in `src/flow/engine.ts`
 must match the site's `src/lib/discovery/flow.ts`.
 
+## Contact us
+
+Settings > Contact us is a form (name, email, message). It posts to the site's
+`/api/contact`, which emails the support inbox with Reply-To set to the sender;
+nothing is stored. The limits in `src/lib/contactForm.ts` must match the site's
+`src/lib/contact.ts`. If sending fails the form keeps what was typed and offers a
+`mailto:` fallback. The Play Data safety form must declare name, email address and
+messages for this (see the Play Console setup notes).
+
 ## Run the tests
 
 ```bash

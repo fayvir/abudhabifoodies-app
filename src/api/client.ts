@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 import { whenAnalyticsReady } from '../settings/analyticsPreference';
 import type {
   ApiResult,
@@ -114,4 +116,31 @@ export async function getRestaurantsByIds(ids: string[]): Promise<ApiResult<Publ
     data.push(...(r.body.restaurants as PublicRestaurant[]));
   }
   return { ok: true, data };
+}
+
+export interface ContactMessage {
+  name: string;
+  email: string;
+  message: string;
+  appVersion: string | null;
+}
+
+/**
+ * Sends the Contact us form; the site emails it to the support inbox.
+ * The message is the user-facing reason when it fails (the form keeps what they typed).
+ */
+export async function sendContact(m: ContactMessage): Promise<{ ok: true } | { ok: false; message: string }> {
+  const platform = Platform.OS === 'android' || Platform.OS === 'ios' ? Platform.OS : undefined;
+  const r = await request('/api/contact', {
+    name: m.name.trim(),
+    email: m.email.trim(),
+    message: m.message.trim(),
+    ...(m.appVersion ? { appVersion: m.appVersion } : {}),
+    ...(platform ? { platform } : {}),
+  });
+  if (r?.ok) return { ok: true };
+  if (!r) return { ok: false, message: 'Couldn’t confirm your message was sent. Check your connection and try again.' };
+  if (r.status === 429) return { ok: false, message: 'You’ve sent a few messages already. Please try again in a while.' };
+  if (r.status === 400) return { ok: false, message: 'Please check your details and try again.' };
+  return { ok: false, message: 'Couldn’t send your message. Please try again.' };
 }
