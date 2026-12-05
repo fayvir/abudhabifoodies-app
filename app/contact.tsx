@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
+  AccessibilityInfo,
   Linking,
   Platform,
   Pressable,
@@ -62,7 +63,7 @@ function Field({ label, value, onChangeText, error, maxLength, multiline, hint, 
         {...input}
       />
       {error ? (
-        <Text accessibilityRole="alert" style={[styles.error, { color: theme.error }]}>
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.error, { color: theme.error }]}>
           {error}
         </Text>
       ) : hint ? (
@@ -81,8 +82,15 @@ export default function Contact() {
   const [errors, setErrors] = useState<ContactErrors>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>('editing');
+  const nameRef = useRef<TextInputInstance>(null);
   const emailRef = useRef<TextInputInstance>(null);
   const messageRef = useRef<TextInputInstance>(null);
+  // A ref, not state: two quick taps can both run before a re-render shows 'sending'.
+  const sendingRef = useRef(false);
+
+  useEffect(() => {
+    if (status === 'sent') AccessibilityInfo.announceForAccessibility('Message sent');
+  }, [status]);
 
   const screen = (
     <Stack.Screen
@@ -97,13 +105,19 @@ export default function Contact() {
   );
 
   const submit = async () => {
-    if (status === 'sending') return;
+    if (sendingRef.current) return;
     const found = validateContact({ name, email, message });
     setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    if (Object.keys(found).length > 0) {
+      // Take a screen-reader or keyboard user to the first thing to fix.
+      (found.name ? nameRef : found.email ? emailRef : messageRef).current?.focus();
+      return;
+    }
+    sendingRef.current = true;
     setFailure(null);
     setStatus('sending');
     const result = await sendContact({ name, email, message, appVersion: appVersion() });
+    sendingRef.current = false;
     if (result.ok) {
       setStatus('sent');
     } else {
@@ -119,6 +133,7 @@ export default function Contact() {
   // Clears a field's error as soon as the person edits that field.
   const edit = (field: keyof ContactErrors, set: (v: string) => void) => (v: string) => {
     set(v);
+    setFailure(null);
     if (errors[field]) setErrors((e) => ({ ...e, [field]: undefined }));
   };
 
@@ -158,6 +173,7 @@ export default function Contact() {
         </Text>
         <Field
           testID="contact-name"
+          inputRef={nameRef}
           label="Name"
           value={name}
           onChangeText={edit('name', setName)}
@@ -199,7 +215,7 @@ export default function Contact() {
         />
         {failure ? (
           <View style={styles.field}>
-            <Text accessibilityRole="alert" style={[styles.error, { color: theme.error }]}>
+            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.error, { color: theme.error }]}>
               {failure}
             </Text>
             <Pressable accessibilityRole="link" accessibilityLabel={`Email ${FEEDBACK_EMAIL} instead`} onPress={emailInstead} style={styles.link}>

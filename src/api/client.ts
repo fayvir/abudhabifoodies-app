@@ -139,7 +139,7 @@ export async function sendContact(m: ContactMessage): Promise<{ ok: true } | { o
     ...(platform ? { platform } : {}),
   });
   if (r?.ok) return { ok: true };
-  if (!r) return { ok: false, message: 'Couldn’t reach the server. Check your connection and try again.' };
+  if (!r) return { ok: false, message: 'Couldn’t confirm your message was sent. Check your connection and try again.' };
   if (r.status === 429) return { ok: false, message: 'You’ve sent a few messages already. Please try again in a while.' };
   if (r.status === 400) return { ok: false, message: 'Please check your details and try again.' };
   return { ok: false, message: 'Couldn’t send your message. Please try again.' };

@@ -115,6 +115,16 @@ describe('Contact screen', () => {
     expect(decodeURIComponent(url)).toContain('App 1.0.0 (3.1)');
   });
 
+  it('drops the failure message once the person edits the form', async () => {
+    send.mockResolvedValue({ ok: false, message: 'Please try again.' });
+    const view = await render(<Contact />);
+    await fill(view, complete);
+    await fireEvent.press(view.getByRole('button', SEND));
+    await waitFor(() => expect(view.getByText('Please try again.')).toBeTruthy());
+    await fill(view, { message: `${complete.message} More.` });
+    expect(view.queryByText('Please try again.')).toBeNull();
+  });
+
   it('can send again after a failure', async () => {
     send.mockResolvedValueOnce({ ok: false, message: 'Please try again.' }).mockResolvedValueOnce({ ok: true });
     const view = await render(<Contact />);

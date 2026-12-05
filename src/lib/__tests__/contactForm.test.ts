@@ -17,6 +17,16 @@ describe('validateContact', () => {
     expect(validateContact({ ...good, email: 'sa ra@example.com' }).email).toMatch(/doesn’t look right/);
   });
 
+  it('rejects a name pasted with a line break (the site would answer 400)', () => {
+    expect(validateContact({ ...good, name: 'Sara\nBcc: x@y.com' }).name).toMatch(/one line/);
+  });
+
+  it('rejects emails the site would not accept as a single Reply-To address', () => {
+    for (const email of ['a@x.com,b@y.com', '<a@x.com>', '"a"@x.com', 'a@x.com;b@y.com']) {
+      expect(validateContact({ ...good, email }).email).toMatch(/doesn’t look right/);
+    }
+  });
+
   it('trims the email before checking it', () => {
     expect(validateContact({ ...good, email: '  sara@example.com ' })).toEqual({});
   });
