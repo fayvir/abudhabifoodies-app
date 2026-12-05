@@ -1,5 +1,5 @@
 // Frames raw captures into App Store images: node store-screenshots/frame.js <dir>
-// reads <dir>/raw/raw-{questions,result,saved}.png, writes <dir>/app-store/{6.9in,6.3in,play}/*.png.
+// reads <dir>/raw/raw-{questions,result,saved}.png, writes <dir>/app-store/{6.9in,6.3in,play,foldable-*,tablet-16x9}/*.png.
 // Run from the repo root (uses the preinstalled Playwright + Chromium).
 const { chromium } = require('playwright');
 const path = require('path');
