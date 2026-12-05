@@ -3,6 +3,7 @@
 // Run from the repo root (uses the preinstalled Playwright + Chromium).
 const { chromium } = require('playwright');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const base = path.resolve(process.argv[2] || 'store-screenshots/work');
 const shots = [
   { n: '01-questions', bg: 't', img: 'raw-questions.png', h: 'Answer a few <em>questions</em>', p: 'Your craving, your budget, your vibe.' },
@@ -18,9 +19,9 @@ for (const s of sizes) require('fs').mkdirSync(path.join(base, 'app-store', s.di
   for (const s of sizes) {
     const page = await browser.newPage({ viewport: { width: s.w, height: s.h }, deviceScaleFactor: 3 });
     for (const shot of shots) {
-      const u = new URL('file://' + path.join(__dirname, 'frame.html'));
+      const u = pathToFileURL(path.join(__dirname, 'frame.html'));
       for (const k of ['bg', 'h', 'p']) u.searchParams.set(k, shot[k]);
-      u.searchParams.set('img', 'file://' + path.join(base, 'raw', shot.img));
+      u.searchParams.set('img', pathToFileURL(path.join(base, 'raw', shot.img)).href);
       await page.goto(u.href);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForFunction(() => document.getElementById('img').complete);

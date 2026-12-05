@@ -1,4 +1,4 @@
-import { CONTACT_LIMITS, validateContact } from '../contactForm';
+import { CONTACT_LIMITS, keyboardBehavior, validateContact } from '../contactForm';
 
 const good = { name: 'Sara', email: 'sara@example.com', message: 'A question about the app.' };
 
@@ -39,5 +39,12 @@ describe('validateContact', () => {
 
   it('reports every problem at once', () => {
     expect(Object.keys(validateContact({ name: '', email: '', message: '' })).sort()).toEqual(['email', 'message', 'name']);
+  });
+});
+
+describe('keyboardBehavior', () => {
+  it('leaves iOS to the ScrollView inset and resizes the view on Android', () => {
+    expect(keyboardBehavior('ios')).toBeUndefined();
+    expect(keyboardBehavior('android')).toBe('height');
   });
 });

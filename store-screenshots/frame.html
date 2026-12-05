@@ -22,6 +22,8 @@ body.t .phone{outline:.7vw solid var(--ink)}
 .island{position:absolute;top:2.6vw;left:50%;transform:translateX(-50%);width:21vw;height:6.6vw;border-radius:4vw;background:#000}
 .icons{display:flex;gap:1.2vw;align-items:center}.icons svg{height:2.9vw;width:auto}
 .screen img{display:block;width:100%}
+/* Google Play's 9:16 frame is wider than the iOS ones (0.56 vs 0.46): tighter head and a narrower phone so the card's Call/Directions/Reserve row still shows. */
+@media (min-aspect-ratio:1/2){.head{padding-top:4vh;height:23vh}h1{font-size:9.6vw}p{font-size:3.7vw;margin-top:1.2vh}.phone{width:66vw;margin-top:0}.island{width:17vw;height:5.4vw;top:2.2vw}.sb{padding:1.6vw 5vw 0 8vw;font-size:3.5vw}.icons svg{height:2.4vw}}
 </style></head><body>
 <div class="dots"></div>
 <div class="head"><h1 id="h"></h1><p id="p"></p></div>

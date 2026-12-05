@@ -25,3 +25,8 @@ export function validateContact({ name, email, message }: ContactFields): Contac
   }
   return errors;
 }
+
+/** iOS: the form's ScrollView insets itself for the keyboard (KeyboardAvoidingView mis-measures under a native header). Android resizes the view. */
+export function keyboardBehavior(os: string): 'height' | undefined {
+  return os === 'ios' ? undefined : 'height';
+}
