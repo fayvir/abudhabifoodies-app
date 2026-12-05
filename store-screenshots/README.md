@@ -1,6 +1,6 @@
 # App Store screenshots
 
-Three framed images (questions, result, saved) at 1320x2868 (6.9") and 1206x2622 (6.3").
+Three framed images (questions, result, saved) at 1320x2868 (6.9"), 1206x2622 (6.3") and 1080x1920 (`play/`, Google Play's phone slot), so both stores show the same screens.
 
 Needs Playwright with Chromium (`npm i -g playwright && npx playwright install chromium` if not already installed); it is deliberately not an app dependency.
 The phone bleeding off the bottom edge is intentional.

@@ -4,7 +4,8 @@
 const { chromium } = require('playwright');
 const out = process.argv[2];
 (async () => {
-  const browser = await chromium.launch();
+  // Behind a proxy (HTTPS_PROXY) the live API calls need it; localhost never does.
+  const browser = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
   const ctx = await browser.newContext({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, colorScheme: 'light' });
   await ctx.route(/abudhabifoodies\.ae/, async (route) => {
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });

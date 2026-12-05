@@ -37,6 +37,11 @@ describe('Contact screen', () => {
     expect(view.getByRole('button', SEND)).toBeTruthy();
   });
 
+  it('lets the scroll view inset itself for the keyboard on iOS', async () => {
+    const view = await render(<Contact />);
+    expect(view.getByTestId('contact-scroll').props.automaticallyAdjustKeyboardInsets).toBe(true);
+  });
+
   it('uses the email keyboard and no auto-capitalisation for the address', async () => {
     const view = await render(<Contact />);
     const email = view.getByTestId('contact-email');
