@@ -97,6 +97,9 @@ export default function Contact() {
       options={{
         headerShown: true,
         title: 'Contact us',
+        // The root Stack hides the header for the tabs screen, so iOS falls back to
+        // the route-group name "(tabs)" as the back label. Name it explicitly.
+        headerBackTitle: 'Back',
         headerTintColor: theme.text,
         headerStyle: { backgroundColor: theme.bgElevated },
         headerShadowVisible: false,
